@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>HEMIS</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:-apple-system,'SF Pro Text','Helvetica Neue',sans-serif}
+:root{--blue:#1877F2;--blue2:#1565C0;--blue3:#1a6fd4;--bluebg:linear-gradient(180deg,#1565C0 0%,#1877F2 100%);--bg:#F2F2F7;--white:#fff;--text:#1C1C1E;--gray:#6C6C70;--border:#E5E5EA;--r:14px}
+body{background:#c5d8ef;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:16px}
+
+/* PHONE */
+.phone{width:393px;height:852px;background:var(--bg);border-radius:52px;overflow:hidden;position:relative;box-shadow:0 40px 100px rgba(0,0,0,.4),inset 0 0 0 1.5px rgba(255,255,255,.35);border:2.5px solid rgba(0,0,0,.15)}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:126px;height:34px;background:#0a0a0a;border-radius:0 0 22px 22px;z-index:500}
+
+/* SCREENS */
+.scr{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden;background:var(--bg)}
+.scr.on{display:flex}
+
+/* STATUS BAR */
+.sbar{display:flex;align-items:center;justify-content:space-between;padding:38px 20px 6px;flex-shrink:0}
+.sbar.bl{background:transparent}
+.sbar .time{font-size:15px;font-weight:700;color:white}
+.sbar .icons{display:flex;align-items:center;gap:5px;color:white;font-size:12px;font-weight:600}
+.sbar .icons svg{width:15px;height:15px}
+.sbar.wh .time{color:var(--text)}
+.sbar.wh .icons{color:var(--text)}
+.sbar.wh .icons svg path,.sbar.wh .icons svg rect,.sbar.wh .icons svg polyline{stroke:var(--text) !important}
+
+/* SCROLL */
+.sc{flex:1;overflow-y:auto;overflow-x:hidden}
+.sc::-webkit-scrollbar{display:none}
+
+/* BOTTOM NAV */
+.bnav{height:84px;background:white;display:flex;align-items:flex-start;padding-top:8px;flex-shrink:0;border-top:1px solid var(--border)}
+.bn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.bnp{width:56px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center}
+.bn.on .bnp{background:var(--blue)}
+.bn.on .bnp svg{stroke:white !important}
+.bn.on span{color:var(--blue)}
+.bnp svg{width:22px;height:22px;stroke:var(--gray);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bn span{font-size:10px;font-weight:600;color:var(--gray)}
+
+/* BACK HEADER (white bg) */
+.back-head{display:flex;align-items:center;justify-content:space-between;padding:38px 16px 12px;background:white;border-bottom:1px solid var(--border);flex-shrink:0}
+.back-head-blue{display:flex;align-items:center;justify-content:space-between;padding:38px 16px 12px;background:var(--blue);flex-shrink:0}
+.back-btn{display:flex;align-items:center;gap:4px;cursor:pointer;color:var(--blue);font-size:16px;font-weight:400}
+.back-btn svg{width:10px;height:18px;stroke:var(--blue);fill:none;stroke-width:2.5;stroke-linecap:round}
+.back-title{font-size:17px;font-weight:700;color:var(--text)}
+.back-title-white{font-size:17px;font-weight:700;color:white}
+.back-right{font-size:14px;color:var(--blue);font-weight:500;cursor:pointer;display:flex;align-items:center;gap:4px}
+.back-right svg{width:14px;height:14px;stroke:var(--blue);fill:none}
+.back-right-white{font-size:14px;color:white;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:6px}
+.back-right-white svg{width:16px;height:16px;stroke:white;fill:none}
+
+/* ═══════════════════════════
+   HOME SCREEN
+═══════════════════════════ */
+#p-home{background:var(--bg)}
+.home-top{background:var(--bluebg);padding-bottom:16px;flex-shrink:0}
+.home-toprow{display:flex;align-items:center;justify-content:space-between;padding:0 16px;margin-bottom:12px}
+.home-avatar{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;color:white;font-size:18px;font-weight:800;flex-shrink:0;cursor:pointer}
+.home-name-block{flex:1;padding:0 10px}
+.home-name{font-size:16px;font-weight:800;color:white;line-height:1.2}
+.home-qr{width:36px;height:36px;background:rgba(255,255,255,.15);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.home-qr svg{width:20px;height:20px;stroke:white;fill:none;stroke-width:2}
+
+/* news row */
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding:0 16px;margin-bottom:10px}
+.thumbs::-webkit-scrollbar{display:none}
+.thumb{width:110px;height:70px;border-radius:12px;flex-shrink:0;position:relative;overflow:hidden;cursor:pointer;border:1.5px solid rgba(255,255,255,.2)}
+.thumb-grad{width:100%;height:100%;background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.04));display:flex;align-items:center;justify-content:center}
+.thumb-label{position:absolute;bottom:0;left:0;right:0;padding:5px 7px;background:linear-gradient(transparent,rgba(0,0,0,.68));font-size:9px;font-weight:600;color:white;line-height:1.3;border-radius:0 0 11px 11px}
+
+/* search */
+.home-search{margin:0 16px;background:white;border-radius:12px;padding:11px 14px;display:flex;align-items:center;gap:9px}
+.home-search svg{width:17px;height:17px;stroke:#8E8E93;fill:none;stroke-width:2;flex-shrink:0}
+.home-search span{font-size:16px;color:#8E8E93}
+
+/* content */
+.hcont{padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+
+/* QR banner */
+.qrbanner{background:var(--blue);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer}
+.qrbanner-ico{width:40px;height:40px;background:rgba(255,255,255,.2);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.qrbanner-ico svg{width:22px;height:22px;stroke:white;fill:none;stroke-width:2}
+.qrbanner-t1{font-size:15px;font-weight:700;color:white}
+.qrbanner-t2{font-size:12px;color:rgba(255,255,255,.8);margin-top:2px}
+.qrbanner-arr{margin-left:auto;flex-shrink:0}
+.qrbanner-arr svg{width:16px;height:16px;stroke:rgba(255,255,255,.7);fill:none;stroke-width:2.5;stroke-linecap:round}
+
+/* big 2 */
+.big2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.b2btn{border-radius:14px;padding:16px 14px;cursor:pointer}
+.b2btn .t1{font-size:15px;font-weight:800;color:white}
+.b2btn .t2{font-size:11px;color:rgba(255,255,255,.8);margin-top:4px;line-height:1.4}
+
+/* 3x3 grid */
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.gi{background:white;border-radius:14px;padding:16px 8px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.gi:active{transform:scale(.97)}
+.gi svg{width:28px;height:28px;fill:none;stroke:var(--blue);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.gi span{font-size:11px;font-weight:600;color:var(--text);text-align:center;line-height:1.3}
+
+/* poseshamost widget */
+.pos-widget{background:white;border-radius:14px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.pos-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.pos-title{font-size:16px;font-weight:700;color:var(--text)}
+.pos-all{font-size:14px;font-weight:500;color:var(--blue);cursor:pointer}
+.pos-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.pos-stat{background:var(--bg);border-radius:10px;padding:12px 10px;text-align:center}
+.pos-num{font-size:20px;font-weight:800}
+.pos-sub{font-size:10px;color:var(--gray);font-weight:600;margin-top:2px}
+
+/* ═══════════════════════════
+   SIDEBAR MENU
+═══════════════════════════ */
+#p-menu{background:var(--blue)}
+.menu-body{flex:1;background:var(--blue);padding:50px 0 0}
+.menu-profile{display:flex;align-items:center;gap:12px;padding:0 20px 24px;border-bottom:1px solid rgba(255,255,255,.15);margin-bottom:8px;cursor:pointer}
+.menu-avatar{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.25);border:2px solid rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:white;flex-shrink:0}
+.menu-name{font-size:17px;font-weight:800;color:white}
+.menu-phone{font-size:13px;color:rgba(255,255,255,.7);margin-top:2px}
+.menu-arr svg{width:16px;height:16px;stroke:rgba(255,255,255,.5);fill:none;stroke-width:2.5;stroke-linecap:round;margin-left:auto}
+.menu-item{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;cursor:pointer}
+.menu-item:active{background:rgba(255,255,255,.08)}
+.menu-item-label{font-size:16px;font-weight:500;color:white}
+.menu-item-arr svg{width:14px;height:14px;stroke:rgba(255,255,255,.5);fill:none;stroke-width:2.5;stroke-linecap:round}
+.menu-logout{display:flex;align-items:center;gap:10px;padding:16px 20px;cursor:pointer;margin-top:8px;border-top:1px solid rgba(255,255,255,.15)}
+.menu-logout svg{width:20px;height:20px;stroke:white;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.menu-logout span{font-size:16px;font-weight:600;color:white}
+
+/* ═══════════════════════════
+   РАСПИСАНИЕ
+═══════════════════════════ */
+#p-schedule{background:var(--bg)}
+.sch-head{background:var(--bluebg);flex-shrink:0}
+.sch-toprow{display:flex;align-items:center;justify-content:space-between;padding:38px 16px 14px}
+.sch-menu-btn svg{width:24px;height:24px;stroke:white;fill:none;stroke-width:2.5;stroke-linecap:round;cursor:pointer}
+.sch-title{font-size:18px;font-weight:700;color:white}
+.sch-bell{width:40px;height:40px;background:white;border-radius:12px;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer}
+.sch-bell svg{width:20px;height:20px;stroke:var(--blue);fill:none;stroke-width:2}
+.bell-dot{position:absolute;top:9px;right:9px;width:7px;height:7px;background:#FF3B30;border-radius:50%;border:1.5px solid white}
+
+/* calendar */
+.cal{background:white;border-radius:22px 22px 0 0;padding:18px 14px 20px;margin-top:4px}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.cal-nav svg{width:20px;height:20px;stroke:var(--blue);fill:none;stroke-width:2.5;stroke-linecap:round;cursor:pointer}
+.cal-month{font-size:18px;font-weight:800;color:var(--text)}
+.cgrid{display:grid;grid-template-columns:repeat(7,1fr)}
+.ch{text-align:center;font-size:12px;font-weight:700;color:#8E8E93;padding:3px 0 8px}
+.cd{text-align:center;font-size:13px;font-weight:600;color:var(--text);padding:5px 2px;cursor:pointer;border-radius:8px;transition:.1s;position:relative}
+.cd:active{background:rgba(24,119,242,.1)}
+.cd.other{color:#C7C7CC}
+.cd.today .today-circle{width:29px;height:29px;background:var(--blue);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:13px;font-weight:700;color:white}
+
+/* lesson cards */
+.lessons-sc{flex:1;overflow-y:auto;padding:10px 16px 12px}
+.lessons-sc::-webkit-scrollbar{display:none}
+.lcard{background:white;border-radius:14px;margin-bottom:10px;display:flex;overflow:hidden;box-shadow:0 1px 5px rgba(0,0,0,.07);cursor:pointer}
+.lcard:active{transform:scale(.99)}
+.ltime-box{background:var(--blue);padding:14px 10px;min-width:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;flex-shrink:0}
+.ltime-box .t1{font-size:14px;font-weight:800;color:white}
+.ltime-box .t2{font-size:11px;font-weight:600;color:rgba(255,255,255,.7)}
+.lbody{padding:13px 14px;flex:1;min-width:0}
+.lname{font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px;line-height:1.3}
+.lteacher{font-size:12px;font-weight:600;color:#8E8E93;margin-bottom:8px}
+.lmeta{display:flex;justify-content:space-between;align-items:center}
+.ltype{font-size:12px;font-weight:600;color:var(--blue)}
+.lroom{font-size:12px;font-weight:600;color:#8E8E93}
+
+/* ═══════════════════════════
+   ЗАДАНИЯ
+═══════════════════════════ */
+#p-zadania{background:var(--bg)}
+.task-tabs{display:flex;border-bottom:1px solid var(--border);background:white;flex-shrink:0}
+.ttab{flex:1;padding:12px 4px;text-align:center;font-size:14px;font-weight:500;color:var(--gray);cursor:pointer;border-bottom:2px solid transparent;transition:.15s}
+.ttab.on{color:var(--blue);border-bottom-color:var(--blue);font-weight:700}
+.drop-sel{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--text);cursor:pointer}
+.drop-sel svg{width:14px;height:14px;stroke:var(--gray);fill:none;stroke-width:2.5;stroke-linecap:round}
+.empty-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:40px 20px}
+.empty-icon{width:120px;height:120px;position:relative}
+.empty-icon svg{width:100%;height:100%}
+.empty-label{font-size:16px;font-weight:700;color:var(--text)}
+
+/* ═══════════════════════════
+   УСПЕВАЕМОСТЬ
+═══════════════════════════ */
+#p-uspevamost{background:var(--bg)}
+.sem-accordion{background:white;border-radius:14px;margin-bottom:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.sem-header{display:flex;align-items:center;justify-content:space-between;padding:16px;cursor:pointer}
+.sem-header:active{background:var(--bg)}
+.sem-name{font-size:16px;font-weight:700;color:var(--text)}
+.sem-dates{font-size:12px;color:var(--gray);margin-top:3px}
+.sem-arr svg{width:16px;height:16px;stroke:var(--gray);fill:none;stroke-width:2.5;stroke-linecap:round;transition:.2s}
+.sem-arr.open svg{transform:rotate(90deg)}
+.sem-table{border-top:1px solid var(--border);overflow-x:auto}
+.stable{width:100%;border-collapse:collapse}
+.stable th{font-size:11px;font-weight:700;color:var(--gray);padding:10px 8px;text-align:center;background:var(--bg);border-bottom:1px solid var(--border)}
+.stable th:first-child{text-align:left;min-width:140px}
+.stable td{padding:12px 8px;font-size:12px;font-weight:600;color:var(--text);border-bottom:1px solid var(--border);text-align:center;vertical-align:middle}
+.stable td:first-child{text-align:left;font-size:12px;font-weight:700;line-height:1.4}
+.stable tr:last-child td{border-bottom:none}
+.score-badge{display:inline-flex;align-items:center;justify-content:center;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.score-red{border:1.5px solid #FF3B30;color:#FF3B30}
+.score-blue{border:1.5px solid var(--blue);color:var(--blue)}
+.score-dash{color:var(--gray)}
+
+/* ═══════════════════════════
+   РАСПИСАНИЕ ЭКЗАМЕНОВ
+═══════════════════════════ */
+#p-exams{background:var(--bg)}
+.exam-filter-row{display:flex;gap:8px;padding:12px 16px;overflow-x:auto;flex-shrink:0;background:white;border-bottom:1px solid var(--border)}
+.exam-filter-row::-webkit-scrollbar{display:none}
+.efchip{padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.efchip.on{background:var(--blue);color:white;border:1.5px solid var(--blue)}
+.efchip.off{background:white;color:var(--text);border:1.5px solid var(--border)}
+.exam-list{padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+.ecard{background:white;border-radius:14px;padding:16px;box-shadow:0 1px 5px rgba(0,0,0,.06);cursor:pointer;display:flex;gap:14px}
+.ecard:active{transform:scale(.99)}
+.edate{min-width:60px;flex-shrink:0}
+.edate-num{font-size:22px;font-weight:800;color:var(--text)}
+.edate-month{font-size:11px;font-weight:600;color:var(--gray);margin-top:1px}
+.edate-year{font-size:11px;font-weight:600;color:var(--gray)}
+.edate-day{font-size:11px;font-weight:600;color:var(--gray)}
+.edivider{width:1px;background:var(--border);flex-shrink:0}
+.ebody{flex:1;min-width:0}
+.ebody-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
+.esubject{font-size:14px;font-weight:700;color:var(--text);line-height:1.3;flex:1}
+.etype-badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:6px;flex-shrink:0;white-space:nowrap}
+.etype-tek{background:#EBF4FF;color:var(--blue)}
+.etype-prom{background:#E8F8F0;color:#22A064}
+.eteacher{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--gray);font-weight:500;margin-bottom:5px}
+.eteacher svg{width:14px;height:14px;stroke:var(--gray);fill:none;stroke-width:1.8}
+.eroom{display:flex;align-items:center;justify-content:space-between}
+.eroom-left{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--gray);font-weight:500}
+.eroom-left svg{width:14px;height:14px;stroke:var(--gray);fill:none;stroke-width:1.8}
+.etime{font-size:13px;font-weight:800;color:var(--blue)}
+
+/* ═══════════════════════════
+   ПОСЕЩАЕМОСТЬ DETAIL
+═══════════════════════════ */
+#p-poseshamost{background:var(--bg)}
+.pos-summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;flex-shrink:0;background:white;border-bottom:1px solid var(--border)}
+.psum-item{padding:14px 10px;text-align:center}
+.psum-item.active{background:#F0F8F0}
+.psum-item.danger{background:#FFF5F5}
+.psum-label{font-size:12px;font-weight:600;color:var(--gray);margin-bottom:4px}
+.psum-val{font-size:17px;font-weight:800}
+.psum-sub{font-size:11px;font-weight:600;color:var(--gray)}
+.pos-filter-row{display:flex;gap:0;overflow-x:auto;flex-shrink:0;background:white;padding:0 16px;border-bottom:1px solid var(--border)}
+.pos-filter-row::-webkit-scrollbar{display:none}
+.pftab{padding:10px 14px;font-size:13px;font-weight:600;color:var(--gray);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;flex-shrink:0}
+.pftab.on{color:var(--blue);border-bottom-color:var(--blue)}
+.attend-list{padding:10px 16px;display:flex;flex-direction:column;gap:8px}
+.acard{background:white;border-radius:14px;padding:14px 16px;display:flex;align-items:flex-start;gap:14px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.atime-col{min-width:48px;flex-shrink:0}
+.atime1{font-size:14px;font-weight:800;color:var(--text)}
+.atime2{font-size:11px;font-weight:600;color:var(--gray);margin-top:2px}
+.abody{flex:1}
+.altype{font-size:13px;font-weight:700;color:var(--blue);margin-bottom:2px}
+.ateacher{font-size:12px;font-weight:600;color:var(--gray);margin-bottom:6px}
+.arow{display:flex;justify-content:space-between;align-items:center}
+.aitogo{font-size:12px;font-weight:600;color:var(--text)}
+.aitogo span{font-weight:800}
+.astatus-badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px}
+.abez{background:#FFE5E5;color:#FF3B30}
+.adate{font-size:12px;font-weight:700;color:var(--blue);text-align:right;min-width:80px}
+
+/* ═══════════════════════════
+   HEMIS AI
+═══════════════════════════ */
+#p-ai{background:white}
+.ai-head{padding:38px 16px 0;background:white;border-bottom:1px solid var(--border);flex-shrink:0}
+.ai-toprow{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.ai-toprow-title{font-size:17px;font-weight:700;color:var(--text)}
+.ai-toprow svg{width:22px;height:22px;stroke:var(--blue);fill:none;stroke-width:1.8;cursor:pointer}
+.ai-logo-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.ai-logo{display:flex;align-items:center;gap:1px}
+.ai-h{font-size:26px;font-weight:900;color:var(--text);letter-spacing:-.5px}
+.ai-a{font-size:26px;font-weight:900;background:linear-gradient(135deg,#7C3AED,#2563EB,#06B6D4);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.ai-star{font-size:13px;margin-top:-14px;margin-left:0;background:linear-gradient(135deg,#7C3AED,#2563EB);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.ai-analyze{font-size:14px;font-weight:700;color:var(--blue);cursor:pointer}
+.ai-greet{font-size:22px;font-weight:800;color:var(--text);margin-bottom:14px;line-height:1.3}
+
+.ai-chips{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px;flex-shrink:0}
+.chip{padding:8px 14px;border-radius:20px;border:1.5px solid var(--border);font-size:13px;font-weight:600;color:var(--text);cursor:pointer;background:white}
+.chip.on{border-color:var(--blue);color:var(--blue)}
+.chip:active{transform:scale(.96)}
+
+.ai-result-box{margin:0 16px;background:var(--bg);border-radius:14px;padding:16px;flex-shrink:0}
+.airh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.airh-l{display:flex;align-items:center;gap:8px}
+.airh-l svg{width:18px;height:18px;stroke:var(--blue);fill:none;stroke-width:1.8}
+.airh-l span{font-size:15px;font-weight:700;color:var(--text)}
+.discuss-btn{display:flex;align-items:center;gap:6px;padding:7px 12px;border:1.5px solid var(--border);border-radius:10px;background:white;font-size:12px;font-weight:600;color:var(--blue);cursor:pointer}
+.discuss-btn svg{width:14px;height:14px;stroke:var(--blue);fill:none;stroke-width:1.8}
+.air-text{font-size:14px;color:#3A3A3C;line-height:1.65}
+
+.ai-inp-row{display:flex;gap:8px;padding:10px 16px;border-top:1px solid var(--border);background:white;flex-shrink:0}
+.ai-inp{flex:1;padding:11px 14px;background:var(--bg);border:1.5px solid var(--border);border-radius:12px;font-size:14px;color:var(--text);outline:none}
+.ai-send-btn{width:44px;height:44px;background:var(--blue);border-radius:12px;display:flex;align-items:center;justify-content:center;border:none;cursor:pointer;flex-shrink:0}
+.ai-send-btn svg{width:18px;height:18px;stroke:white;fill:none;stroke-width:2;stroke-linecap:round}
+
+/* ═══════════════════════════
+   ПРЕДМЕТЫ
+═══════════════════════════ */
+#p-subjects{background:var(--bg)}
+.subj-head{display:flex;align-items:center;justify-content:space-between;padding:38px 16px 13px;background:white;border-bottom:1px solid var(--border);flex-shrink:0}
+.subj-menu svg{width:22px;height:22px;stroke:var(--text);fill:none;stroke-width:2.5;stroke-linecap:round;cursor:pointer}
+.subj-title{font-size:18px;font-weight:700;color:var(--text)}
+.sem-pill{display:flex;align-items:center;gap:4px;padding:6px 12px;border:1.5px solid var(--border);border-radius:20px;background:white;font-size:13px;font-weight:600;color:var(--text);cursor:pointer}
+.sem-pill svg{width:13px;height:13px;stroke:var(--gray);fill:none;stroke-width:2.5;stroke-linecap:round}
+.subj-list{padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.scard{background:white;border-radius:14px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.05);cursor:pointer}
+.scard:active{transform:scale(.99)}
+.sname{font-size:15px;font-weight:700;color:var(--text);margin-bottom:4px}
+.smeta{font-size:12px;color:var(--gray);font-weight:500;margin-bottom:12px}
+.spr{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sscore{font-size:17px;font-weight:800;color:var(--blue);min-width:44px}
+.sbar{flex:1;height:5px;background:#E3F2FD;border-radius:3px;overflow:hidden}
+.sbarf{height:100%;background:var(--blue);border-radius:3px}
+.spct{font-size:12px;font-weight:700;color:var(--gray);min-width:34px;text-align:right}
+.stasks{font-size:13px;font-weight:700;color:var(--blue)}
+
+/* ═══════════════════════════
+   ВСЕ
+═══════════════════════════ */
+#p-all{background:var(--bg)}
+.all-head{background:var(--blue);padding:38px 16px 14px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.all-head-menu svg{width:22px;height:22px;stroke:white;fill:none;stroke-width:2.5;stroke-linecap:round;cursor:pointer}
+.all-head-title{font-size:18px;font-weight:700;color:white}
+.all-head-logout svg{width:22px;height:22px;stroke:white;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;cursor:pointer}
+.all-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px}
+.aitem{background:white;border-radius:14px;padding:16px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;min-height:64px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.aitem:active{transform:scale(.97)}
+.aitem-name{font-size:13px;font-weight:600;color:var(--text);flex:1;line-height:1.4}
+.aitem svg{width:20px;height:20px;stroke:var(--blue);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;margin-left:8px}
+
+/* ═══════════════════════════
+   ПУТЬ К УСПЕХУ
+═══════════════════════════ */
+#p-roadmap{background:white}
+.roadmap-list{padding:20px 16px;display:flex;flex-direction:column;gap:0}
+.roadmap-step{display:flex;gap:14px;margin-bottom:0}
+.roadmap-left{display:flex;flex-direction:column;align-items:center;flex-shrink:0}
+.step-circle{width:36px;height:36px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:white;flex-shrink:0;z-index:1}
+.step-line{width:2px;flex:1;background:#D1E9FF;margin:4px 0;min-height:20px}
+.roadmap-right{flex:1;padding-bottom:28px}
+.step-title{font-size:16px;font-weight:800;color:var(--blue);margin-bottom:6px;line-height:1.3}
+.step-desc{font-size:14px;color:var(--gray);line-height:1.6}
+</style>
+</head>
+<body>
+<div class="phone">
+<div class="notch"></div>
+
+<!-- ══════════════════════
+     HOME
+══════════════════════ -->
+<div class="scr on" id="p-home">
+  <div class="home-top">
+    <div class="sbar bl">
+      <span class="time">11:38</span>
+      <div class="icons">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M1.42 9a16 16 0 0121.16 0M5 12.55a11 11 0 0114.08 0M10.73 16.11a6 6 0 012.54 0" stroke="white" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="20" r="1" fill="white"/></svg>
+        <svg viewBox="0 0 24 24" fill="none"><polyline points="2,20 7,10 12,15 17,5 22,8" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="7" width="18" height="11" rx="2" stroke="white" stroke-width="2"/><path d="M22 11v3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+        <span style="color:white;font-size:12px;font-weight:700">59</span>
+      </div>
+    </div>
+    <div class="home-toprow">
+      <div class="home-avatar" onclick="go('menu')">T</div>
+      <div class="home-name-block">
+        <div class="home-name">Tohirjonov Xumoyunmirzo</div>
+      </div>
+      <div class="home-qr">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h2M14 20h7M20 14v7"/></svg>
+      </div>
+    </div>
+    <div class="thumbs">
+      <div class="thumb">
+        <div class="thumb-grad"><svg viewBox="0 0 48 48" width="32" fill="none"><circle cx="24" cy="24" r="18" stroke="rgba(255,255,255,.5)" stroke-width="1.5"/><path d="M6 24h36M24 6c-3 6-4 11-4 18s1 12 4 18M24 6c3 6 4 11 4 18s-1 12-4 18" stroke="rgba(255,255,255,.4)" stroke-width="1.2"/></svg></div>
+        <div class="thumb-label">Jamiyatda sog'lom muh...</div>
+      </div>
+      <div class="thumb">
+        <div class="thumb-grad"><svg viewBox="0 0 48 48" width="32" fill="none"><rect x="6" y="10" width="36" height="28" rx="4" stroke="rgba(255,255,255,.5)" stroke-width="1.5"/><path d="M6 18h36" stroke="rgba(255,255,255,.4)" stroke-width="1.5"/></svg></div>
+        <div class="thumb-label">Jinoyat jazosiz qolm...</div>
+      </div>
+      <div class="thumb">
+        <div class="thumb-grad" style="background:rgba(255,255,255,.1)">
+          <div style="text-align:center;line-height:1.2">
+            <div style="font-size:8px;font-weight:700;color:rgba(255,255,255,.6)">KARYERANGNI</div>
+            <div style="font-size:10px;font-weight:900;color:white">BIZ BILAN</div>
+            <div style="font-size:10px;font-weight:900;color:white">BOSHLA!</div>
+          </div>
+        </div>
+        <div class="thumb-label">Batafsil foydalanishn...</div>
+      </div>
+      <div class="thumb">
+        <div class="thumb-grad" style="background:rgba(255,255,255,.92);border-radius:10px">
+          <div style="text-align:center">
+            <div style="font-size:13px;font-weight:900;color:#1C1C1E">HEMIS</div>
+            <div style="font-size:9px;font-weight:700;background:linear-gradient(135deg,#7C3AED,#2563EB);-webkit-background-clip:text;-webkit-text-fill-color:transparent">AI ✦</div>
+          </div>
+        </div>
+        <div class="thumb-label">Hemis AI</div>
+      </div>
+    </div>
+    <div class="home-search">
+      <svg viewBox="0 0 20 20" fill="none"><circle cx="9" cy="9" r="6" stroke="#8E8E93" stroke-width="2"/><path d="M15 15l3 3" stroke="#8E8E93" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>Поиск...</span>
+    </div>
+  </div>
+
+  <div class="sc">
+    <div class="hcont">
+      <!-- QR banner -->
+      <div class="qrbanner" onclick="go('qr')">
+        <div class="qrbanner-ico">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h2M14 20h7M20 14v7"/></svg>
+        </div>
+        <div>
+          <div class="qrbanner-t1">QR-Посещаемость</div>
+          <div class="qrbanner-t2">Отметьте посещаемость через QR код</div>
+        </div>
+        <div class="qrbanner-arr"><svg viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="rgba(255,255,255,.7)" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+      </div>
+
+      <!-- big 2 -->
+      <div class="big2">
+        <div class="b2btn" style="background:var(--blue)" onclick="go('poseshamost')">
+          <div class="t1">Посещаемость</div>
+          <div class="t2">Просмотр расписания и предме...</div>
+        </div>
+        <div class="b2btn" style="background:var(--blue2)" onclick="go('zadania')">
+          <div class="t1">ЗАДАНИЯ</div>
+          <div class="t2">Проверка сроков и заданий</div>
+        </div>
+      </div>
+
+      <!-- 3x3 -->
+      <div class="g3">
+        <div class="gi" onclick="go('uspevamost')">
+          <svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+          <span>Успеваемость</span>
+        </div>
+        <div class="gi" onclick="go('exams')">
+          <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+          <span>Экзамены</span>
+        </div>
+        <div class="gi" onclick="go('roadmap')">
+          <svg viewBox="0 0 24 24"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>
+          <span>Дорожная карта</span>
+        </div>
+        <div class="gi" onclick="go('exams')">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/><rect x="7" y="14" width="3" height="3" fill="var(--blue)" stroke="none" rx="0.5"/></svg>
+          <span>Расписание экзаменов</span>
+        </div>
+        <div class="gi">
+          <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+          <span>Документы</span>
+        </div>
+        <div class="gi">
+          <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="var(--blue)" stroke="none"/></svg>
+          <span>Career Edu</span>
+        </div>
+        <div class="gi">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Kontrakt Edu</span>
+        </div>
+        <div class="gi">
+          <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/><line x1="9" y1="10" x2="15" y2="10"/></svg>
+          <span>Опросы</span>
+        </div>
+        <div class="gi">
+          <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="7" y1="15" x2="12" y2="15"/></svg>
+          <span>Финансовый платеж</span>
+        </div>
+      </div>
+
+      <!-- poseschamost widget -->
+      <div class="pos-widget">
+        <div class="pos-header">
+          <div class="pos-title">Посещаемость — 2-семестр</div>
+          <div class="pos-all" onclick="go('poseshamost')">Все</div>
+        </div>
+        <div class="pos-stats">
+          <div class="pos-stat">
+            <div class="pos-num" style="color:#7C3AED">32 <span style="font-size:12px;font-weight:600;color:var(--gray)">часов</span></div>
+            <div class="pos-sub">Итого</div>
+          </div>
+          <div class="pos-stat">
+            <div class="pos-num" style="color:#22C55E">0 <span style="font-size:12px;font-weight:600;color:var(--gray)">часов</span></div>
+            <div class="pos-sub">Причина</div>
+          </div>
+          <div class="pos-stat">
+            <div class="pos-num" style="color:#FF3B30">32 <span style="font-size:12px;font-weight:600;color:var(--gray)">часов</span></div>
+            <div class="pos-sub">Без причины</div>
+          </div>
+        </div>
+      </div>
+      <div style="height:8px"></div>
+    </div>
+  </div>
+
+  <div class="bnav">
+    <div class="bn on" onclick="go('home')"><div class="bnp"><svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21v-8h6v8"/></svg></div><span>Главная</span></div>
+    <div class="bn" onclick="go('schedule')"><div class="bnp"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></div><span>Расписание</span></div>
+    <div class="bn" onclick="go('ai')"><div class="bnp"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.4L21 11l-6.6 2.6L12 22l-2.4-8.4L3 11l6.6-2.6z"/><circle cx="12" cy="11" r="2" fill="var(--gray)" stroke="none"/></svg></div><span>HEMIS AI</span></div>
+    <div class="bn" onclick="go('subjects')"><div class="bnp"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></div><span>Предметы</span></div>
+    <div class="bn" onclick="go('all')"><div class="bnp"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div><span>Все</span></div>
+  </div>
+</div>
+
+<!-- ══════════════════════
+     SIDEBAR MENU
+══════════════════════ -->
+<div class="scr" id="p-menu">
+  <div class="menu-body">
+    <div class="menu-profile" onclick="go('home')">
+      <div class="menu-avatar">T</div>
+      <div style="flex:1">
+        <div class="menu-name">Tohirjonov Xumoyunmirzo</div>
+        <div class="menu-phone">+998 90 123-45-67</div>
+      </div>
+      <div class="menu-arr"><svg viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="rgba(255,255,255,.5)" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+    </div>
+    <div class="menu-item"><span class="menu-item-label">Личные данные</span><div class="menu-item-arr"><svg viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke-width="2.5" stroke-linecap="round"/></svg></div></div>
+    <div class="menu-item"><span class="menu-item-label">Редактировать профиль</span><div class="menu-item-arr"><svg viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke-width="2.5" stroke-linecap="round"/></svg></div></div>
+    <div class="menu-item"><span class="menu-item-label">Изменить язык приложения</span><div class="menu-item-arr"><svg viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke-width="2.5" stroke-linecap="round"/></svg></div></div>
+    <div class="menu-item"><span class="menu-item-label">Помощь (через Telegram)</span><div class="menu-item-arr"><svg viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke-width="2.5" stroke-linecap="round"/></svg></div></div>
+    <div class="menu-item"><span class="menu-item-label">Очистить кэш</span><div class="menu-item-arr"><svg viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke-width="2.5" stroke-linecap="round"/></svg></div></div>
+    <div class="menu-item"><span class="menu-item-label">О приложении</span><div class="menu-item-arr"><svg viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke-width="2.5" stroke-linecap="round"/></svg></div></div>
+  </div>
+  <div class="menu-logout" onclick="go('home')">
+    <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    <span>Выйти из профиля</span>
+  </div>
+</div>
+
+<!-- ══════════════════════
+     РАСПИСАНИЕ
+══════════════════════ -->
+<div class="scr" id="p-schedule">
+  <div class="sch-head">
+    <div class="sch-toprow">
+      <div class="sch-menu-btn" onclick="go('menu')"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></div>
+      <div class="sch-title">Расписание</div>
+      <div class="sch-bell"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg><div class="bell-dot"></div></div>
+    </div>
+    <div class="cal">
+      <div class="cal-nav">
+        <svg viewBox="0 0 20 20"><path d="M13 4L7 10l6 6" stroke-linecap="round"/></svg>
+        <div class="cal-month">апрель</div>
+        <svg viewBox="0 0 20 20"><path d="M7 4l6 6-6 6" stroke-linecap="round"/></svg>
+      </div>
+      <div class="cgrid">
+        <div class="ch">Пн</div><div class="ch">Вт</div><div class="ch">Ср</div><div class="ch">Чт</div><div class="ch">Пт</div><div class="ch">Сб</div><div class="ch">Вс</div>
+        <div class="cd other">30</div><div class="cd other">31</div><div class="cd">1</div><div class="cd today"><div class="today-circle">2</div></div><div class="cd">3</div><div class="cd">4</div><div class="cd other">5</div>
+        <div class="cd">6</div><div class="cd">7</div><div class="cd">8</div><div class="cd">9</div><div class="cd">10</div><div class="cd">11</div><div class="cd other">12</div>
+        <div class="cd">13</div><div class="cd">14</div><div class="cd">15</div><div class="cd">16</div><div class="cd">17</div><div class="cd">18</div><div class="cd other">19</div>
+        <div class="cd">20</div><div class="cd">21</div><div class="cd">22</div><div class="cd">23</div><div class="cd">24</div><div class="cd">25</div><div class="cd other">26</div>
+        <div class="cd">27</div><div class="cd">28</div><div class="cd">29</div><div class="cd">30</div><div class="cd other">1</div><div class="cd other">2</div><div class="cd other">3</div>
+        <div class="cd other">4</div><div class="cd other">5</div><div class="cd other">6</div><div class="cd other">7</div><div class="cd other">8</div><div class="cd other">9</div><div class="cd other">10</div>
+      </div>
+    </div>
+  </div>
+  <div class="lessons-sc">
+    <div class="lcard">
+      <div class="ltime-box"><span class="t1">13:20</span><span class="t2">14:40</span></div>
+      <div class="lbody"><div class="lname">Umumiy pedagogika</div><div class="lteacher">URISHOV SH. M.</div><div class="lmeta"><span class="ltype">Ma'ruza</span><span class="lroom">BB-5M zali</span></div></div>
+    </div>
+    <div class="lcard">
+      <div class="ltime-box"><span class="t1">14:50</span><span class="t2">16:10</span></div>
+      <div class="lbody"><div class="lname">Inklyuziv ta'lim. Gospital pedagogi...</div><div class="lteacher">MOYANOV I. J.</div><div class="lmeta"><span class="ltype">Seminar</span><span class="lroom">B2-201</span></div></div>
+    </div>
+    <div class="lcard">
+      <div class="ltime-box"><span class="t1">16:20</span><span class="t2">17:40</span></div>
+      <div class="lbody"><div class="lname">Nutq ko'nikmalari integratsiyasi</div><div class="lteacher">KARIMOV U. N.</div><div class="lmeta"><span class="ltype">Amaliy</span><span class="lroom">B2-205</span></div></div>
+    </div>
+    <div style="height:8px"></div>
+  </div>
+  <div class="bnav">
+    <div class="bn" onclick="go('home')"><div class="bnp"><svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21v-8h6v8"/></svg></div><span>Главная</span></div>
+    <div class="bn on" onclick="go('schedule')"><div class="bnp"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></div><span>Расписание</span></div>
+    <div class="bn" onclick="go('ai')"><div class="bnp"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.4L21 11l-6.6 2.6L12 22l-2.4-8.4L3 11l6.6-2.6z"/></svg></div><span>HEMIS AI</span></div>
+    <div class="bn" onclick="go('subjects')"><div class="bnp"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></div><span>Предметы</span></div>
+    <div class="bn" onclick="go('all')"><div class="bnp"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div><span>Все</span></div>
+  </div>
+</div>
+
+<!-- ══════════════════════
+     ЗАДАНИЯ
+══════════════════════ -->
+<div class="scr" id="p-zadania">
+  <div class="back-head">
+    <div class="back-btn" onclick="go('home')"><svg viewBox="0 0 10 18"><path d="M9 1L1 9l8 8" stroke-linecap="round"/></svg></div>
+    <div class="back-title">Задания</div>
+    <div class="drop-sel">2-semestr <svg viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+  </div>
+  <div class="task-tabs">
+    <div class="ttab" onclick="setTab(this)">Все</div>
+    <div class="ttab" onclick="setTab(this)">Выдано</div>
+    <div class="ttab" onclick="setTab(this)">Отправлено</div>
+    <div class="ttab on" onclick="setTab(this)">Оценено</div>
+  </div>
+  <div class="empty-state">
+    <svg width="130" height="130" viewBox="0 0 130 130" fill="none">
+      <ellipse cx="85" cy="38" rx="28" ry="22" fill="#E5E5EA"/>
+      <path d="M85 38l-5 4-6-3-5 4" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="78" cy="34" r="4" fill="white" opacity=".6"/>
+      <rect x="30" y="50" width="58" height="62" rx="6" fill="#D1D1D6"/>
+      <rect x="30" y="50" width="28" height="28" rx="4" fill="#C7C7CC"/>
+      <rect x="38" y="86" width="42" height="5" rx="2.5" fill="#C7C7CC"/>
+      <rect x="38" y="96" width="34" height="5" rx="2.5" fill="#C7C7CC"/>
+      <path d="M20 55 Q15 68 28 75" stroke="#C7C7CC" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="empty-label">Задания отсутствуют</div>
+  </div>
+</div>
+
+<!-- ══════════════════════
+     УСПЕВАЕМОСТЬ
+══════════════════════ -->
+<div class="scr" id="p-uspevamost">
+  <div class="back-head">
+    <div class="back-btn" onclick="go('home')"><svg viewBox="0 0 10 18"><path d="M9 1L1 9l8 8" stroke-linecap="round"/></svg></div>
+    <div class="back-title">Успеваемость</div>
+    <div style="width:40px"></div>
+  </div>
+  <div class="sc">
+    <div style="padding:12px 16px;display:flex;flex-direction:column;gap:8px">
+      <div class="sem-accordion">
+        <div class="sem-header">
+          <div><div class="sem-name">1-semestr</div><div class="sem-dates">(8-sen, 2025 > 20-dek, 2025)</div></div>
+          <div class="sem-arr"><svg viewBox="0 0 20 20" fill="none"><path d="M7 4l6 6-6 6" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+        </div>
+      </div>
+      <div class="sem-accordion">
+        <div class="sem-header" onclick="toggleSem(this)">
+          <div><div class="sem-name">2-semestr</div><div class="sem-dates">(26-yan, 2026 > 9-may, 2026)</div></div>
+          <div class="sem-arr open"><svg viewBox="0 0 20 20" fill="none"><path d="M7 4l6 6-6 6" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+        </div>
+        <div class="sem-table">
+          <table class="stable">
+            <thead><tr><th>Предметы</th><th>Тек. контр.</th><th>Промеж. контр.</th><th>Итоговый</th><th>Общий</th></tr></thead>
+            <tbody>
+              <tr><td>Boshlang'ich tayyorgarlik bosqi...</td><td><span class="score-badge score-red">0 / 60</span></td><td><span class="score-dash">— / —</span></td><td><span class="score-badge score-red">0 / 40</span></td><td><span class="score-badge score-blue">0 / 100</span></td></tr>
+              <tr><td>Ixtisoslikka kirish (sport turlari bo'yi...</td><td><span class="score-badge score-red">0 / 30</span></td><td><span class="score-badge score-red">0 / 30</span></td><td><span class="score-badge score-red">0 / 40</span></td><td><span class="score-badge score-blue">0 / 100</span></td></tr>
+              <tr><td>Milliy va harakatli o'yinlar, voleybolni...</td><td><span class="score-badge score-red">0 / 30</span></td><td><span class="score-badge score-red">0 / 30</span></td><td><span class="score-badge score-red">0 / 40</span></td><td><span class="score-badge score-blue">0 / 100</span></td></tr>
+              <tr><td>O'zbek tilining sohada qo'llanilishi</td><td><span class="score-badge score-red">0 / 60</span></td><td><span class="score-dash">— / —</span></td><td><span class="score-badge score-red">0 / 40</span></td><td><span class="score-badge score-blue">0 / 100</span></td></tr>
+              <tr><td>Sport turlarini o'rgatish metodika...</td><td><span class="score-badge score-red">0 / 30</span></td><td><span class="score-badge score-red">0 / 30</span></td><td><span class="score-badge score-red">0 / 40</span></td><td><span class="score-badge score-blue">0 / 100</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="sem-accordion"><div class="sem-header"><div><div class="sem-name">3-semestr</div><div class="sem-dates">(7-sen, 2026 > 2-yan, 2027)</div></div><div class="sem-arr"><svg viewBox="0 0 20 20" fill="none"><path d="M7 4l6 6-6 6" stroke-width="2.5" stroke-linecap="round"/></svg></div></div></div>
+      <div class="sem-accordion"><div class="sem-header"><div><div class="sem-name">4-semestr</div><div class="sem-dates">(4-yan, 2027 > 5-iyn, 2027)</div></div><div class="sem-arr"><svg viewBox="0 0 20 20" fill="none"><path d="M7 4l6 6-6 6" stroke-width="2.5" stroke-linecap="round"/></svg></div></div></div>
+      <div class="sem-accordion"><div class="sem-header"><div><div class="sem-name">5-semestr</div><div class="sem-dates">(6-sen, 2027 > 1-yan, 2028)</div></div><div class="sem-arr"><svg viewBox="0 0 20 20" fill="none"><path d="M7 4l6 6-6 6" stroke-width="2.5" stroke-linecap="round"/></svg></div></div></div>
+      <div class="sem-accordion"><div class="sem-header"><div><div class="sem-name">6-semestr</div><div class="sem-dates">(3-yan, 2028 > 3-iyn, 2028)</div></div><div class="sem-arr"><svg viewBox="0 0 20 20" fill="none"><path d="M7 4l6 6-6 6" stroke-width="2.5" stroke-linecap="round"/></svg></div></div></div>
+      <div class="sem-accordion"><div class="sem-header"><div><div class="sem-name">7-semestr</div><div class="sem-dates">(4-sen, 2028 > 30-dek, 2028)</div></div><div class="sem-arr"><svg viewBox="0 0 20 20" fill="none"><path d="M7 4l6 6-6 6" stroke-width="2.5" stroke-linecap="round"/></svg></div></div></div>
+      <div class="sem-accordion"><div class="sem-header"><div><div class="sem-name">8-semestr</div><div class="sem-dates">(1-yan, 2029 > 2-iyn, 2029)</div></div><div class="sem-arr"><svg viewBox="0 0 20 20" fill="none"><path d="M7 4l6 6-6 6" stroke-width="2.5" stroke-linecap="round"/></svg></div></div></div>
+      <div style="height:8px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════
+     РАСПИСАНИЕ ЭКЗАМЕНОВ
+══════════════════════ -->
+<div class="scr" id="p-exams">
+  <div class="back-head">
+    <div class="back-btn" onclick="go('home')"><svg viewBox="0 0 10 18"><path d="M9 1L1 9l8 8" stroke-linecap="round"/></svg></div>
+    <div class="back-title">Расписание экзаме...</div>
+    <div class="drop-sel">2-semestr <svg viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+  </div>
+  <div class="exam-filter-row">
+    <div class="efchip on">Все</div>
+    <div class="efchip off" onclick="switchChip(this)">Тек. контр.</div>
+    <div class="efchip off" onclick="switchChip(this)">Промеж. контр.</div>
+    <div class="efchip off" onclick="switchChip(this)">Итоговый</div>
+  </div>
+  <div class="sc">
+    <div class="exam-list">
+      <div class="ecard">
+        <div class="edate"><div class="edate-num">27</div><div class="edate-month">Апрель</div><div class="edate-year">2026 г.</div><div class="edate-day">Понедельник</div></div>
+        <div class="edivider"></div>
+        <div class="ebody">
+          <div class="ebody-top"><div class="esubject">O'zbek tilining sohada qo'llanilishi</div><div class="etype-badge etype-tek">ТЕК. КОНТР.</div></div>
+          <div class="eteacher"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>AXMEDOV B. R.</div>
+          <div class="eroom"><div class="eroom-left"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="3"/><path d="M12 2C8.1 2 5 5.1 5 9c0 5.3 7 13 7 13s7-7.7 7-13c0-3.9-3.1-7-7-7z"/></svg>104 (Jismoniy mad...</div><div class="etime">16:30 - 17:50</div></div>
+        </div>
+      </div>
+      <div class="ecard">
+        <div class="edate"><div class="edate-num">28</div><div class="edate-month">Апрель</div><div class="edate-year">2026 г.</div><div class="edate-day">Вторник</div></div>
+        <div class="edivider"></div>
+        <div class="ebody">
+          <div class="ebody-top"><div class="esubject">Sport turlarini o'rgatish metodikasi (basketbo...</div><div class="etype-badge etype-tek">ТЕК. КОНТР.</div></div>
+          <div class="eteacher"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>ISMATOV P. A.</div>
+          <div class="eroom"><div class="eroom-left"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="3"/><path d="M12 2C8.1 2 5 5.1 5 9c0 5.3 7 13 7 13s7-7.7 7-13c0-3.9-3.1-7-7-7z"/></svg>103 (Jismoniy mad...</div><div class="etime">18:00 - 19:20</div></div>
+        </div>
+      </div>
+      <div class="ecard">
+        <div class="edate"><div class="edate-num">29</div><div class="edate-month">Апрель</div><div class="edate-year">2026 г.</div><div class="edate-day">Среда</div></div>
+        <div class="edivider"></div>
+        <div class="ebody">
+          <div class="ebody-top"><div class="esubject">Boshlang'ich tayyorgarlik bosqichi...</div><div class="etype-badge etype-tek">ТЕК. КОНТР.</div></div>
+          <div class="eteacher"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>XAKIMOV SH. T.</div>
+          <div class="eroom"><div class="eroom-left"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="3"/><path d="M12 2C8.1 2 5 5.1 5 9c0 5.3 7 13 7 13s7-7.7 7-13c0-3.9-3.1-7-7-7z"/></svg>1.1-Kurash zali</div><div class="etime">19:30 - 20:50</div></div>
+        </div>
+      </div>
+      <div class="ecard">
+        <div class="edate"><div class="edate-num">30</div><div class="edate-month">Апрель</div><div class="edate-year">2026 г.</div><div class="edate-day">Четверг</div></div>
+        <div class="edivider"></div>
+        <div class="ebody">
+          <div class="ebody-top"><div class="esubject">Ixtisoslikka kirish (sport turlari bo'yicha...</div><div class="etype-badge etype-tek">ТЕК. КОНТР.</div></div>
+          <div class="eteacher"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>JUMAKULOV Z. P.</div>
+          <div class="eroom"><div class="eroom-left"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="3"/><path d="M12 2C8.1 2 5 5.1 5 9c0 5.3 7 13 7 13s7-7.7 7-13c0-3.9-3.1-7-7-7z"/></svg>103 (Jismoniy mad...</div><div class="etime">16:30 - 17:50</div></div>
+        </div>
+      </div>
+      <div class="ecard">
+        <div class="edate"><div class="edate-num">4</div><div class="edate-month">Май</div><div class="edate-year">2026 г.</div><div class="edate-day">Понедельник</div></div>
+        <div class="edivider"></div>
+        <div class="ebody">
+          <div class="ebody-top"><div class="esubject">Sport turlarini o'rgatish metodik...</div><div class="etype-badge etype-prom">ПРОМЕЖ. КОНТР.</div></div>
+          <div class="eteacher"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>AVAZBADALOV SH. M.</div>
+          <div class="eroom"><div class="eroom-left"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="3"/><path d="M12 2C8.1 2 5 5.1 5 9c0 5.3 7 13 7 13s7-7.7 7-13c0-3.9-3.1-7-7-7z"/></svg>103 (Jismoniy mad...</div><div class="etime">16:30 - 17:50</div></div>
+        </div>
+      </div>
+      <div class="ecard">
+        <div class="edate"><div class="edate-num">5</div><div class="edate-month">Май</div><div class="edate-year">2026 г.</div><div class="edate-day">Вторник</div></div>
+        <div class="edivider"></div>
+        <div class="ebody">
+          <div class="ebody-top"><div class="esubject">Milliy va harakatli o'yinlar, voleyboln...</div><div class="etype-badge etype-prom">ПРОМЕЖ. КОНТР.</div></div>
+          <div class="eteacher"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>VALIXONOV U. SH.</div>
+          <div class="eroom"><div class="eroom-left"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="3"/><path d="M12 2C8.1 2 5 5.1 5 9c0 5.3 7 13 7 13s7-7.7 7-13c0-3.9-3.1-7-7-7z"/></svg>103 (Jismoniy mad...</div><div class="etime">16:30 - 17:50</div></div>
+        </div>
+      </div>
+      <div style="height:8px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════
+     ПОСЕЩАЕМОСТЬ DETAIL
+══════════════════════ -->
+<div class="scr" id="p-poseshamost">
+  <div class="back-head">
+    <div class="back-btn" onclick="go('home')"><svg viewBox="0 0 10 18"><path d="M9 1L1 9l8 8" stroke-linecap="round"/></svg></div>
+    <div class="back-title">Посещаемость</div>
+    <div style="font-size:14px;font-weight:600;color:var(--blue)">2 -семестр</div>
+  </div>
+  <div class="pos-summary">
+    <div class="psum-item"><div class="psum-label">Итого</div><div class="psum-val" style="color:#7C3AED">32 <span class="psum-sub">часов</span></div></div>
+    <div class="psum-item active"><div class="psum-label">Причина</div><div class="psum-val" style="color:#22C55E">0 <span class="psum-sub">часов</span></div></div>
+    <div class="psum-item danger"><div class="psum-label">Без причины</div><div class="psum-val" style="color:#FF3B30">32 <span class="psum-sub">часов</span></div></div>
+  </div>
+  <div class="pos-filter-row">
+    <div class="pftab on">Все</div>
+    <div class="pftab" onclick="setPosTab(this)" style="font-size:10px;padding:10px 8px;white-space:normal;text-align:center;line-height:1.2;max-width:200px">Boshlang'ich tayyorgarlik bosqichida mashg'ulotlarni...</div>
+  </div>
+  <div class="sc">
+    <div class="attend-list">
+      <div class="acard">
+        <div class="atime-col"><div class="atime1">16:30</div><div class="atime2">17:50</div></div>
+        <div class="abody">
+          <div class="altype">Amaliy</div>
+          <div class="ateacher">Valixonov U.</div>
+          <div class="arow"><div class="aitogo">Итого: <span>2</span></div><div style="display:flex;align-items:center;gap:8px"><div class="astatus-badge abez">Без причины</div><div class="adate">10.04.2026</div></div></div>
+        </div>
+      </div>
+      <div class="acard">
+        <div class="atime-col"><div class="atime1">18:00</div><div class="atime2">19:20</div></div>
+        <div class="abody">
+          <div class="altype">Amaliy</div>
+          <div class="ateacher">Axmedov B.</div>
+          <div class="arow"><div class="aitogo">Итого: <span>2</span></div><div style="display:flex;align-items:center;gap:8px"><div class="astatus-badge abez">Без причины</div><div class="adate">26.03.2026</div></div></div>
+        </div>
+      </div>
+      <div class="acard">
+        <div class="atime-col"><div class="atime1">19:30</div><div class="atime2">20:50</div></div>
+        <div class="abody">
+          <div class="altype">Amaliy</div>
+          <div class="ateacher">Jurayev B.</div>
+          <div class="arow"><div class="aitogo">Итого: <span>2</span></div><div style="display:flex;align-items:center;gap:8px"><div class="astatus-badge abez">Без причины</div><div class="adate">24.03.2026</div></div></div>
+        </div>
+      </div>
+      <div class="acard">
+        <div class="atime-col"><div class="atime1">18:00</div><div class="atime2">19:20</div></div>
+        <div class="abody">
+          <div class="altype">Amaliy</div>
+          <div class="ateacher">Ismatov P.</div>
+          <div class="arow"><div class="aitogo">Итого: <span>2</span></div><div style="display:flex;align-items:center;gap:8px"><div class="astatus-badge abez">Без причины</div><div class="adate">24.03.2026</div></div></div>
+        </div>
+      </div>
+      <div class="acard">
+        <div class="atime-col"><div class="atime1">19:30</div><div class="atime2">20:50</div></div>
+        <div class="abody">
+          <div class="altype">Amaliy</div>
+          <div class="ateacher">Xakimov S.</div>
+          <div class="arow"><div class="aitogo">Итого: <span>2</span></div><div style="display:flex;align-items:center;gap:8px"><div class="astatus-badge abez">Без причины</div><div class="adate">18.03.2026</div></div></div>
+        </div>
+      </div>
+      <div class="acard">
+        <div class="atime-col"><div class="atime1">18:00</div><div class="atime2">19:20</div></div>
+        <div class="abody">
+          <div class="altype">Amaliy</div>
+          <div class="ateacher">Xakimov S.</div>
+          <div class="arow"><div class="aitogo">Итого: <span>2</span></div><div style="display:flex;align-items:center;gap:8px"><div class="astatus-badge abez">Без причины</div><div class="adate">18.03.2026</div></div></div>
+        </div>
+      </div>
+      <div class="acard">
+        <div class="atime-col"><div class="atime1">18:00</div><div class="atime2">19:20</div></div>
+        <div class="abody">
+          <div class="altype">Amaliy</div>
+          <div class="ateacher">Axmedov B.</div>
+          <div class="arow"><div class="aitogo">Итого: <span>2</span></div><div style="display:flex;align-items:center;gap:8px"><div class="astatus-badge abez">Без причины</div><div class="adate">12.03.2026</div></div></div>
+        </div>
+      </div>
+      <div style="height:8px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════
+     HEMIS AI
+══════════════════════ -->
+<div class="scr" id="p-ai">
+  <div class="ai-head">
+    <div class="ai-toprow">
+      <div class="ai-toprow-title">HEMIS AI</div>
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16" stroke-linecap="round"/></svg>
+    </div>
+    <div class="ai-logo-row">
+      <div class="ai-logo"><span class="ai-h">HEMIS</span><span class="ai-a"> AI</span><span class="ai-star">✦</span></div>
+      <div class="ai-analyze">⚡ AI анализ</div>
+    </div>
+    <div class="ai-greet">Здравствуйте,<br>Tohirjonov Xumoyunmirzo!</div>
+  </div>
+  <div class="ai-chips">
+    <div class="chip">Посещаемость</div>
+    <div class="chip">GPA и успеваемость</div>
+    <div class="chip on">Расписание занятий</div>
+    <div class="chip">Финансовое состояние</div>
+    <div class="chip">Проверка плагиата</div>
+    <div class="chip">Road map</div>
+  </div>
+  <div class="sc" style="padding:0 0 12px">
+    <div class="ai-result-box">
+      <div class="airh">
+        <div class="airh-l"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span>Результат анализа</span></div>
+        <div class="discuss-btn"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Обсудить</div>
+      </div>
+      <div class="air-text">Бугун 14 апрель, душанба.<br><br>🕐 <b>13:20–14:40</b> Umumiy pedagogika<br>&nbsp;&nbsp;&nbsp;URISHOV SH. M. · Ma'ruza · BB-5M<br><br>🕐 <b>14:50–16:10</b> Inklyuziv ta'lim<br>&nbsp;&nbsp;&nbsp;MOYANOV I. J. · Seminar · B2-201<br><br>🕐 <b>16:20–17:40</b> Nutq ko'nikmalari<br>&nbsp;&nbsp;&nbsp;KARIMOV U. N. · Amaliy · B2-205</div>
+    </div>
+  </div>
+  <div class="ai-inp-row">
+    <input class="ai-inp" placeholder="Savolni yozing...">
+    <button class="ai-send-btn"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2" fill="white" stroke="none"/></svg></button>
+  </div>
+  <div class="bnav">
+    <div class="bn" onclick="go('home')"><div class="bnp"><svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21v-8h6v8"/></svg></div><span>Главная</span></div>
+    <div class="bn" onclick="go('schedule')"><div class="bnp"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></div><span>Расписание</span></div>
+    <div class="bn on" onclick="go('ai')"><div class="bnp"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.4L21 11l-6.6 2.6L12 22l-2.4-8.4L3 11l6.6-2.6z"/></svg></div><span>HEMIS AI</span></div>
+    <div class="bn" onclick="go('subjects')"><div class="bnp"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></div><span>Предметы</span></div>
+    <div class="bn" onclick="go('all')"><div class="bnp"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div><span>Все</span></div>
+  </div>
+</div>
+
+<!-- ══════════════════════
+     ПРЕДМЕТЫ
+══════════════════════ -->
+<div class="scr" id="p-subjects">
+  <div class="subj-head">
+    <div class="subj-menu" onclick="go('menu')"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></div>
+    <div class="subj-title">Предметы</div>
+    <div class="sem-pill">4-semestr <svg viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+  </div>
+  <div class="sc">
+    <div class="subj-list">
+      <div class="scard"><div class="sname">Chet tillarni o'qitishning uslub va tamoyillari</div><div class="smeta">Tanlov | 120 часов | 4 кредитов</div><div class="spr"><div class="sscore">0 / 0</div><div class="sbar"><div class="sbarf" style="width:0%"></div></div><div class="spct">0%</div></div><div class="stasks">Задания</div></div>
+      <div class="scard"><div class="sname">Dinshunoslik</div><div class="smeta">Majburiy | 120 часов | 4 кредитов</div><div class="spr"><div class="sscore">0 / 0</div><div class="sbar"><div class="sbarf" style="width:0%"></div></div><div class="spct">0%</div></div><div class="stasks">Задания</div></div>
+      <div class="scard"><div class="sname">Ikkinchi chet tili (Arab tili)</div><div class="smeta">Tanlov | 120 часов | 4 кредитов</div><div class="spr"><div class="sscore">0 / 0</div><div class="sbar"><div class="sbarf" style="width:0%"></div></div><div class="spct">0%</div></div><div class="stasks">Задания</div></div>
+      <div class="scard"><div class="sname">Ikkinchi chet tili (Fors tili)</div><div class="smeta">Tanlov | 120 часов | 4 кредитов</div><div class="spr"><div class="sscore">0 / 0</div><div class="sbar"><div class="sbarf" style="width:0%"></div></div><div class="spct">0%</div></div><div class="stasks">Задания</div></div>
+      <div class="scard"><div class="sname">Ikkinchi chet tili (Fransuz tili)</div><div class="smeta">Tanlov | 120 часов | 4 кредитов</div><div class="spr"><div class="sscore">0 / 0</div><div class="sbar"><div class="sbarf" style="width:0%"></div></div><div class="spct">0%</div></div><div class="stasks">Задания</div></div>
+      <div class="scard"><div class="sname">Ikkinchi chet tili (Golland tili)</div><div class="smeta">Tanlov | 120 часов | 4 кредитов</div><div class="spr"><div class="sscore">— / —</div><div class="sbar"><div class="sbarf" style="width:55%"></div></div><div class="spct">...%</div></div><div class="stasks">Задания</div></div>
+      <div class="scard"><div class="sname">Ikkinchi chet tili (Grek tili)</div><div class="smeta">Tanlov | 120 часов | 4 кредитов</div><div class="spr"><div class="sscore">— / —</div><div class="sbar"><div class="sbarf" style="width:30%"></div></div><div class="spct">...%</div></div><div class="stasks">Задания</div></div>
+      <div class="scard"><div class="sname">Ikkinchi chet tili (Hind tili)</div><div class="smeta">Tanlov | 120 часов | 4 кредитов</div><div class="spr"><div class="sscore">— / —</div><div class="sbar"><div class="sbarf" style="width:60%"></div></div><div class="spct">...%</div></div><div class="stasks">Задания</div></div>
+      <div class="scard"><div class="sname">Ikkinchi chet tili (Indonez tili)</div><div class="smeta">Tanlov | 120 часов | 4 кредитов</div><div class="spr"><div class="sscore">— / —</div><div class="sbar"><div class="sbarf" style="width:48%"></div></div><div class="spct">...%</div></div><div class="stasks">Задания</div></div>
+      <div class="scard"><div class="sname">Ikkinchi chet tili (Ispan tili)</div><div class="smeta">Tanlov | 120 часов | 4 кредитов</div><div class="spr"><div class="sscore">— / —</div><div class="sbar"><div class="sbarf" style="width:40%"></div></div><div class="spct">...%</div></div><div class="stasks">Задания</div></div>
+      <div style="height:8px"></div>
+    </div>
+  </div>
+  <div class="bnav">
+    <div class="bn" onclick="go('home')"><div class="bnp"><svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21v-8h6v8"/></svg></div><span>Главная</span></div>
+    <div class="bn" onclick="go('schedule')"><div class="bnp"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></div><span>Расписание</span></div>
+    <div class="bn" onclick="go('ai')"><div class="bnp"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.4L21 11l-6.6 2.6L12 22l-2.4-8.4L3 11l6.6-2.6z"/></svg></div><span>HEMIS AI</span></div>
+    <div class="bn on" onclick="go('subjects')"><div class="bnp"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></div><span>Предметы</span></div>
+    <div class="bn" onclick="go('all')"><div class="bnp"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div><span>Все</span></div>
+  </div>
+</div>
+
+<!-- ══════════════════════
+     ВСЕ
+══════════════════════ -->
+<div class="scr" id="p-all">
+  <div class="all-head">
+    <div class="all-head-menu" onclick="go('menu')"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></div>
+    <div class="all-head-title">Все</div>
+    <div class="all-head-logout" onclick="go('home')"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div>
+  </div>
+  <div class="sc">
+    <div class="all-grid">
+      <div class="aitem"><span class="aitem-name">Unilibrary</span><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20M4 19.5A2.5 2.5 0 014 17V5a2 2 0 012-2h14v14H6.5"/></svg></div>
+      <div class="aitem"><span class="aitem-name">Баллы GPA</span><svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div>
+      <div class="aitem"><span class="aitem-name">Все документы</span><svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg></div>
+      <div class="aitem"><span class="aitem-name">Дневные оценки</span><svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3" cy="6" r="1" fill="var(--blue)" stroke="none"/><circle cx="3" cy="12" r="1" fill="var(--blue)" stroke="none"/><circle cx="3" cy="18" r="1" fill="var(--blue)" stroke="none"/></svg></div>
+      <div class="aitem" onclick="go('zadania')"><span class="aitem-name">Задания</span><svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+      <div class="aitem"><span class="aitem-name">О высшем учебном заведении</span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16" stroke-linecap="round"/></svg></div>
+      <div class="aitem"><span class="aitem-name">Опросы</span><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+      <div class="aitem" onclick="go('poseshamost')"><span class="aitem-name">Посещаемость</span><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+      <div class="aitem" onclick="go('subjects')"><span class="aitem-name">Предметы</span><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></div>
+      <div class="aitem" onclick="go('exams')"><span class="aitem-name">Расписание экзаменов</span><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></div>
+      <div class="aitem" onclick="go('uspevamost')"><span class="aitem-name">Рейтинговая книжка</span><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+      <div class="aitem"><span class="aitem-name">Студенческий ID — удостоверение</span><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg></div>
+      <div class="aitem" onclick="go('uspevamost')"><span class="aitem-name">Успеваемость</span><svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div>
+      <div class="aitem"><span class="aitem-name">Финансовый платеж</span><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
+    </div>
+    <div style="height:8px"></div>
+  </div>
+  <div class="bnav">
+    <div class="bn" onclick="go('home')"><div class="bnp"><svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21v-8h6v8"/></svg></div><span>Главная</span></div>
+    <div class="bn" onclick="go('schedule')"><div class="bnp"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></div><span>Расписание</span></div>
+    <div class="bn" onclick="go('ai')"><div class="bnp"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.4L21 11l-6.6 2.6L12 22l-2.4-8.4L3 11l6.6-2.6z"/></svg></div><span>HEMIS AI</span></div>
+    <div class="bn" onclick="go('subjects')"><div class="bnp"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></div><span>Предметы</span></div>
+    <div class="bn on" onclick="go('all')"><div class="bnp"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div><span>Все</span></div>
+  </div>
+</div>
+
+<!-- ══════════════════════
+     ПУТЬ К УСПЕХУ
+══════════════════════ -->
+<div class="scr" id="p-roadmap">
+  <div class="back-head">
+    <div class="back-btn" onclick="go('home')"><svg viewBox="0 0 10 18"><path d="M9 1L1 9l8 8" stroke-linecap="round"/></svg></div>
+    <div class="back-title" style="color:var(--blue)">Путь к успеху</div>
+    <div><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="var(--blue)" stroke-width="2"><path d="M23 4a2 2 0 01-2 2H3a2 2 0 01-2-2V2a2 2 0 012-2h18a2 2 0 012 2v2z" opacity="0"/><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg></div>
+  </div>
+  <div class="sc">
+    <div class="roadmap-list">
+      <div class="roadmap-step">
+        <div class="roadmap-left"><div class="step-circle">1</div><div class="step-line"></div></div>
+        <div class="roadmap-right"><div class="step-title">Этап 1: Оценка текущего состояния</div><div class="step-desc">Анализ GPA и академических показателей, выявление слабых и сильных сторон.</div></div>
+      </div>
+      <div class="roadmap-step">
+        <div class="roadmap-left"><div class="step-circle">2</div><div class="step-line"></div></div>
+        <div class="roadmap-right"><div class="step-title">Этап 2: Постановка целей</div><div class="step-desc">Определение целей GPA на семестр и год, планирование баллов по каждому предмету.</div></div>
+      </div>
+      <div class="roadmap-step">
+        <div class="roadmap-left"><div class="step-circle">3</div><div class="step-line"></div></div>
+        <div class="roadmap-right"><div class="step-title">Этап 3: Составление расписания</div><div class="step-desc">Создание ежедневного и еженедельного расписания для занятий, самостоятельного обучения и отдыха.</div></div>
+      </div>
+      <div class="roadmap-step">
+        <div class="roadmap-left"><div class="step-circle">4</div><div class="step-line"></div></div>
+        <div class="roadmap-right"><div class="step-title">Этап 4: Контроль посещаемости</div><div class="step-desc">Регулярное посещение всех занятий, внимание к обязательным предметам и активное участие в учебном процессе.</div></div>
+      </div>
+      <div class="roadmap-step">
+        <div class="roadmap-left"><div class="step-circle">5</div><div class="step-line" style="display:none"></div></div>
+        <div class="roadmap-right"><div class="step-title">Этап 5: Подготовка к экзаменам</div><div class="step-desc">Систематическая подготовка к промежуточным и итоговым контролям, использование материалов из Unilibrary.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QR screen -->
+<div class="scr" id="p-qr" style="background:#000">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:40px 16px 12px">
+    <div onclick="go('home')" style="cursor:pointer"><svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M13 4L7 10l6 6"/></svg></div>
+    <div style="font-size:17px;font-weight:700;color:white">QR-Посещаемость</div>
+    <div style="display:flex;gap:12px">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="white" stroke-width="2"><line x1="1" y1="1" x2="23" y2="23"/><path d="M3.71 3.71A17 17 0 001 12M7.05 7.05A11 11 0 005 12M10.9 10.9A7 7 0 0012 12"/></svg>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="white" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+    </div>
+  </div>
+  <div style="flex:1;display:flex;align-items:center;justify-content:center">
+    <div style="width:220px;height:220px;border:3px solid rgba(255,255,255,.3);border-radius:20px;display:flex;align-items:center;justify-content:center">
+      <div style="color:rgba(255,255,255,.3);font-size:14px;text-align:center">Камера<br>недоступна</div>
+    </div>
+  </div>
+  <div style="background:white;border-radius:24px 24px 0 0;padding:24px;text-align:center">
+    <div style="font-size:16px;font-weight:600;color:var(--text);margin-bottom:16px">O'zbekiston davlat Jahon Tillar Universiteti</div>
+    <div style="font-size:15px;color:var(--gray)">Tohirjonov Xumoyunmirzo</div>
+    <div onclick="go('home')" style="margin-top:16px;padding:14px;background:var(--blue);border-radius:14px;color:white;font-weight:700;font-size:15px;cursor:pointer">Orqaga</div>
+  </div>
+</div>
+
+</div><!-- /phone -->
+
+<script>
+function go(id){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  document.getElementById('p-'+id).classList.add('on');
+  document.getElementById('p-'+id).scrollTop=0;
+}
+function setTab(el){
+  el.closest('.task-tabs').querySelectorAll('.ttab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+}
+function switchChip(el){
+  el.closest('.exam-filter-row').querySelectorAll('.efchip').forEach(c=>{c.classList.remove('on');c.classList.add('off')});
+  el.classList.remove('off');el.classList.add('on');
+}
+function setPosTab(el){
+  el.closest('.pos-filter-row').querySelectorAll('.pftab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+}
+function toggleSem(el){
+  const arr=el.querySelector('.sem-arr');
+  const table=el.nextElementSibling;
+  if(arr.classList.contains('open')){arr.classList.remove('open');if(table&&table.classList.contains('sem-table'))table.style.display='none';}
+  else{arr.classList.add('open');if(table&&table.classList.contains('sem-table'))table.style.display='block';}
+}
+</script>
+</body>
+</html>
